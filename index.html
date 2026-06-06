@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Me la Juego 🤑</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Pantalla de Inicio con Contraseña -->
+  <div id="inicio-container" class="auth-container">
+    <div class="auth-form">
+      <h2>🎯 Me la Juego 🤑</h2>
+      <p>Bienvenido al sistema de apuestas</p>
+      <div class="password-input">
+        <input type="password" id="inicio-password" placeholder="Contraseña de inicio (0284)" maxlength="4" 
+               onkeydown="if(event.key === 'Enter') verificarPasswordInicio()">
+        <button onclick="verificarPasswordInicio()">Ingresar</button>
+      </div>
+      <p class="instrucciones">Ingrese la contraseña para acceder a la aplicación. Solo se solicita una vez por dispositivo.</p>
+    </div>
+  </div>
+
+  <header class="hidden">
+    <div class="logo">Me la Juego 🤑</div>
+    <div class="user-info">Usuario: Administrador</div>
+  </header>
+
+  <main class="hidden">
+    <button class="juego" onclick="abrirJuego('loto')">Loto Diaria</button>
+    <button class="juego" onclick="abrirJuego('juegatres')">Juega Tres</button>
+    <button class="juego" onclick="abrirJuego('fechas')">Fechas</button>
+    <button class="juego" onclick="abrirJuego('adicional')">Adicional</button>
+    <button class="config-btn" onclick="mostrarSeccion('revision')">🔍 Revisión</button>
+  </main>
+
+  <div id="revision" class="hidden seccion-adicional">
+    <button onclick="volverAlInicio()">🔙 Atrás</button>
+    <div class="revision-opciones">
+      <button onclick="toggleConfiguracion()">⚙️ Configuración</button>
+      <button onclick="mostrarSeccion('ventas')">📊 Ventas</button>
+      <button onclick="mostrarSeccion('egresos')">💸 Egresos</button>
+      <button onclick="mostrarSeccion('balance')">💰 Balance</button>
+    </div>
+  </div>
+
+  <div id="configuracion" class="hidden premios-config">
+    <h3>Configuración de Premios</h3>
+    <div class="config-row">
+      <label for="premioLoto">Premio Loto:</label>
+      <input type="number" id="premioLoto" value="80">
+      <label for="premioJuega3">Premio Juega Tres:</label>
+      <input type="number" id="premioJuega3" value="600">
+    </div>
+    <div class="config-row">
+      <label for="premioFechas">Premio Fechas:</label>
+      <input type="number" id="premioFechas" value="200">
+      <label for="premioAdicional">Premio Adicional:</label>
+      <input type="number" id="premioAdicional" value="80">
+    </div>
+
+    <h3>Rango de Apuesta</h3>
+    <div class="config-row">
+      <label for="montoMin">Monto mínimo:</label>
+      <input type="number" id="montoMin" value="2">
+      <label for="montoMax">Monto máximo:</label>
+      <input type="number" id="montoMax" value="100">
+    </div>
+    <span>(Multiplicador por cada C$ apostado)</span>
+    <button onclick="guardarConfiguracion()" class="btn-guardar">💾 Guardar Configuración</button>
+  </div>
+
+  <div id="juegoPanel" class="hidden">
+    <button onclick="volverAlInicio()">🔙 Atrás</button>
+    <h2 id="tituloJuego"></h2>
+
+    <div class="sorteo-container">
+      <label for="sorteo">Sorteo:</label>
+      <select id="sorteo"></select>
+    </div>
+
+    <!-- Contenedor específico para fechas -->
+    <div id="fechasContainer" class="hidden">
+      <div class="input-fechas">
+        <input type="number" id="dia" placeholder="Día (01-31)" min="1" max="31" 
+               onkeydown="manejarTeclaFechas(event)">
+        <select id="mes">
+          <option value="">Seleccione mes</option>
+          <option value="Enero">Enero</option>
+          <option value="Febrero">Febrero</option>
+          <option value="Marzo">Marzo</option>
+          <option value="Abril">Abril</option>
+          <option value="Mayo">Mayo</option>
+          <option value="Junio">Junio</option>
+          <option value="Julio">Julio</option>
+          <option value="Agosto">Agosto</option>
+          <option value="Septiembre">Septiembre</option>
+          <option value="Octubre">Octubre</option>
+          <option value="Noviembre">Noviembre</option>
+          <option value="Diciembre">Diciembre</option>
+        </select>
+        <input type="number" id="montoFecha" placeholder="Monto (C$)" 
+               onkeydown="manejarTeclaFechas(event)">
+        <button onclick="agregarApuesta()">Agregar</button>
+      </div>
+    </div>
+
+    <!-- Contenedor para juegos normales (loto, juegatres, adicional) -->
+    <div id="normalContainer" class="hidden">
+      <div class="input-grid">
+        <input type="number" id="numero" placeholder="Número" 
+               onkeydown="manejarTeclaNormal(event)">
+        <input type="number" id="monto" placeholder="Monto (C$)" 
+               onkeydown="manejarTeclaNormal(event)">
+        <button onclick="agregarApuesta()">Agregar</button>
+      </div>
+    </div>
+
+    <div id="listaApuestas"></div>
+    
+    <div class="total-acumulado">Total: C$ 0.00</div>
+
+    <div class="acciones">
+      <button onclick="cancelarApuestas()">Cancelar</button>
+      <button onclick="mostrarOpcionesFactura()">Imprimir</button>
+    </div>
+  </div>
+
+  <div id="ventas" class="hidden seccion-adicional">
+    <button onclick="volverAlInicio()">🔙 Atrás</button>
+    <h2>📊 Registro de Ventas</h2>
+    <div class="tabla-container">
+      <table id="tablaVentas">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Sorteo</th>
+            <th>Total (C$)</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTablaVentas">
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4">Total Ventas: </td>
+            <td id="totalVentas">C$ 0.00</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="acciones-ventas">
+      <button onclick="reiniciarVentas()">🔄 Reiniciar Ventas</button>
+    </div>
+  </div>
+
+  <div id="egresos" class="hidden seccion-adicional">
+    <button onclick="volverAlInicio()">🔙 Atrás</button>
+    <h2>💸 Registro de Egresos</h2>
+    <div class="input-egresos">
+      <input type="number" id="montoEgreso" placeholder="Monto (C$)" onkeydown="if(event.key==='Enter'){agregarEgreso()}">
+      <button onclick="agregarEgreso()">Agregar</button>
+    </div>
+    <div class="tabla-container">
+      <table id="tablaEgresos">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Monto (C$)</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTablaEgresos">
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Total Egresos: </td>
+            <td id="totalEgresos">C$ 0.00</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="acciones-egresos">
+      <button onclick="reiniciarEgresos()">🔄 Reiniciar Egresos</button>
+    </div>
+  </div>
+
+  <div id="balance" class="hidden seccion-adicional">
+    <button onclick="volverAlInicio()">🔙 Atrás</button>
+    <h2>💰 Balance General</h2>
+    <div class="resumen-balance">
+      <p>Total Ventas: <span id="resumenVentas">C$ 0.00</span></p>
+      <p>Total Egresos: <span id="resumenEgresos">C$ 0.00</span></p>
+      <p class="total-balance">Balance: <span id="totalBalance">C$ 0.00</span></p>
+    </div>
+    <button onclick="actualizarBalance()">🔄 Actualizar</button>
+  </div>
+
+  <div id="facturaPreview" style="position:absolute; left:-9999px;"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
